@@ -82,51 +82,56 @@ export function initScene(container) {
 }
 
 /**
- * Create a gradient background using a large sphere with backside material.
+ * Create a wooden cutting board background and ambient particles.
  */
 function setupBackground() {
-  // Gradient sky dome
-  const skyGeo = new THREE.SphereGeometry(50, 32, 32);
-  const skyMat = new THREE.ShaderMaterial({
-    uniforms: {
-      topColor: { value: new THREE.Color(0x0a0a2e) },
-      midColor: { value: new THREE.Color(0x1a1a4e) },
-      bottomColor: { value: new THREE.Color(0x2d1b4e) },
-      offset: { value: 20 },
-      exponent: { value: 0.6 },
-    },
-    vertexShader: /* glsl */ `
-      varying vec3 vWorldPosition;
-      void main() {
-        vec4 worldPosition = modelMatrix * vec4(position, 1.0);
-        vWorldPosition = worldPosition.xyz;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      uniform vec3 topColor;
-      uniform vec3 midColor;
-      uniform vec3 bottomColor;
-      uniform float offset;
-      uniform float exponent;
-      varying vec3 vWorldPosition;
+  // Create wood texture using canvas
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  
+  // Base wood color
+  ctx.fillStyle = '#C19A6B';
+  ctx.fillRect(0, 0, 512, 512);
+  
+  // Wood grain lines
+  for (let i = 0; i < 200; i++) {
+    ctx.beginPath();
+    const x = Math.random() * 512;
+    ctx.moveTo(x, 0);
+    ctx.bezierCurveTo(
+      x + (Math.random() - 0.5) * 50, 170,
+      x + (Math.random() - 0.5) * 50, 340,
+      x + (Math.random() - 0.5) * 20, 512
+    );
+    ctx.lineWidth = Math.random() * 3 + 1;
+    ctx.strokeStyle = Math.random() > 0.5 ? 'rgba(139, 90, 43, 0.4)' : 'rgba(160, 82, 45, 0.3)';
+    ctx.stroke();
+  }
+  
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(4, 2);
 
-      void main() {
-        float h = normalize(vWorldPosition + offset).y;
-        vec3 color;
-        if (h > 0.0) {
-          color = mix(midColor, topColor, pow(max(h, 0.0), exponent));
-        } else {
-          color = mix(midColor, bottomColor, pow(max(-h, 0.0), exponent * 0.5));
-        }
-        gl_FragColor = vec4(color, 1.0);
-      }
-    `,
-    side: THREE.BackSide,
-    depthWrite: false,
+  // Background wall (cutting board)
+  const wallGeo = new THREE.PlaneGeometry(40, 25);
+  const wallMat = new THREE.MeshStandardMaterial({
+    map: texture,
+    roughness: 0.9,
+    metalness: 0.05,
   });
-  const skyMesh = new THREE.Mesh(skyGeo, skyMat);
-  scene.add(skyMesh);
+  const wallMesh = new THREE.Mesh(wallGeo, wallMat);
+  wallMesh.position.set(0, 2, -6);
+  scene.add(wallMesh);
+
+  // Floor (optional to ground the player)
+  const floorGeo = new THREE.PlaneGeometry(40, 40);
+  const floorMesh = new THREE.Mesh(floorGeo, wallMat);
+  floorMesh.rotation.x = -Math.PI / 2;
+  floorMesh.position.set(0, -1, 0);
+  scene.add(floorMesh);
 
   // Ambient floating particles for depth
   const particleCount = 200;
@@ -145,7 +150,7 @@ function setupBackground() {
   particleGeo.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
 
   const particleMat = new THREE.PointsMaterial({
-    color: 0x6666aa,
+    color: 0xffeebb, // warmer particles
     size: 0.05,
     transparent: true,
     opacity: 0.4,
@@ -158,8 +163,8 @@ function setupBackground() {
   particleSystem.userData.isAmbientParticles = true;
   scene.add(particleSystem);
 
-  // Subtle fog for depth
-  scene.fog = new THREE.FogExp2(0x0a0a2e, 0.02);
+  // Subtle fog matching the wood theme
+  scene.fog = new THREE.FogExp2(0x2a1a10, 0.02);
 }
 
 /**
