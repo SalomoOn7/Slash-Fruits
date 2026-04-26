@@ -95,9 +95,44 @@
 
     /* VR Button override styles */
     #VRButton {
-      font-family: 'Outfit', sans-serif !important;
-      font-weight: 600 !important;
-      letter-spacing: 0.5px !important;
+      display: none !important; /* Dihide karena kita pakai custom start button */
+    }
+
+    /* HTML Start Menu */
+    #html-menu {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, #1a1a3e 0%, #0a0a1a 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 500;
+      transition: opacity 0.3s ease;
+    }
+
+    #html-menu.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #custom-start-btn {
+      padding: 15px 50px;
+      font-size: 1.5rem;
+      font-weight: 800;
+      font-family: 'Outfit', sans-serif;
+      background: linear-gradient(135deg, #00cc66, #00994c);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(0, 204, 102, 0.4);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    #custom-start-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 20px rgba(0, 204, 102, 0.6);
     }
   </style>
 </head>
@@ -108,6 +143,14 @@
       <div class="loading-title">🍉 Fruit Slice VR</div>
       <div class="loading-subtitle">Preparing your blade...</div>
       <div class="loading-spinner"></div>
+    </div>
+
+    <!-- HTML Start Menu -->
+    <div id="html-menu" class="hidden">
+      <div class="loading-title" id="menu-title">🍉 Fruit Slice VR</div>
+      <div class="loading-subtitle" id="menu-subtitle" style="text-align: center; line-height: 1.5;">Slash fruits, dodge bombs!</div>
+      <button id="custom-start-btn">START GAME</button>
+      <div style="margin-top: 20px; color: #8888bb; font-size: 1rem;">Click to enter VR and play</div>
     </div>
   </div>
 

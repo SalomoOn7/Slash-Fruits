@@ -90,9 +90,7 @@ function spawnBomb() {
   if (!bomb) return;
   const { position, velocity } = getSpawnParams();
   launchBomb(bomb, position, velocity);
-  bomb.children[0].userData.parentBomb = bomb;
-  bomb.children[0].userData.isBomb = true;
-  addSliceableObject(bomb.children[0]);
+  addSliceableObject(bomb);
 }
 
 function getSpawnParams() {

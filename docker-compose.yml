@@ -1,0 +1,9 @@
+services:
+  slash-fruits-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: slash-fruits-app
+    ports:
+      - "1003:80"
+    restart: unless-stopped

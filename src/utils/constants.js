@@ -78,8 +78,8 @@ export const BOMB_CONFIG = {
 // ─── Spawn Config ───────────────────────────────────────
 export const SPAWN_CONFIG = {
   /** Spawn area: semicircle in front of player */
-  spawnArcAngle: Math.PI,            // 180° arc
-  spawnDistance: 1.5,                 // meters from player center (further away for better reaction time)
+  spawnArcAngle: (100 * Math.PI) / 180,            // 100° arc
+  spawnDistance: 1.45,                 // meters from player center (further away for better reaction time)
   spawnHeightMin: 1.0,               // spawn around chest level
   spawnHeightMax: 1.4,               // spawn around face level
 

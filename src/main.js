@@ -113,7 +113,27 @@ async function init() {
     pauseGameplay();
     gameStarted = false;
     setHUDVisible(false);
-    showGameOver(score, highScore, reason);
+    
+    // Update HTML menu instead of 3D menu
+    const title = document.getElementById('menu-title');
+    const subtitle = document.getElementById('menu-subtitle');
+    const btn = document.getElementById('custom-start-btn');
+    
+    if (title) title.innerHTML = reason === 'bomb' ? '💣 BOOM!' : '⏱ TIME\'S UP!';
+    if (subtitle) {
+      const isNew = score >= highScore && score > 0;
+      subtitle.innerHTML = `Score: ${score} <br/> <span style="color:${isNew ? '#ffd700' : '#8888bb'}">${isNew ? '🏆 NEW HIGH SCORE!' : 'Best: ' + highScore}</span>`;
+    }
+    if (btn) btn.innerHTML = 'PLAY AGAIN';
+    
+    // Auto-quit VR session
+    const session = renderer.xr.getSession();
+    if (session) {
+      session.end();
+    } else {
+      const htmlMenu = document.getElementById('html-menu');
+      if (htmlMenu) htmlMenu.classList.remove('hidden');
+    }
   });
 
   // 9. Menu callbacks
@@ -125,23 +145,58 @@ async function init() {
 
   // 11. XR session events
   renderer.xr.addEventListener('sessionstart', () => {
-    showStartMenu();
-    setHUDVisible(false);
+    // Memulai game secara otomatis saat masuk VR (menggantikan menu 3D Start)
+    setHUDVisible(true);
+    startGame();
   });
 
   renderer.xr.addEventListener('sessionend', () => {
+    // Jika game masih berjalan saat keluar (keluar manual), reset tampilan HTML ke semula
+    if (gameStarted) {
+      const title = document.getElementById('menu-title');
+      const subtitle = document.getElementById('menu-subtitle');
+      const btn = document.getElementById('custom-start-btn');
+      if (title) title.innerHTML = '🍉 Fruit Slice VR';
+      if (subtitle) subtitle.innerHTML = 'Slash fruits, dodge bombs!';
+      if (btn) btn.innerHTML = 'START GAME';
+    }
+
     pauseGameplay();
     gameStarted = false;
+    stopMusic();
+    
+    // Tampilkan kembali tombol Start / layar HTML saat keluar dari VR
+    const htmlMenu = document.getElementById('html-menu');
+    if (htmlMenu) {
+      htmlMenu.classList.remove('hidden');
+    }
   });
 
   // 12. Load assets (GLTF models)
   await loadAllAssets();
 
-  // 13. Hide loading screen
+  // 13. Hide loading screen and show HTML Start Menu
   const loadingOverlay = document.getElementById('loading-overlay');
   if (loadingOverlay) {
     loadingOverlay.classList.add('hidden');
-    setTimeout(() => loadingOverlay.remove(), 600);
+    setTimeout(() => {
+      loadingOverlay.remove();
+      // Tampilkan menu HTML kita
+      const htmlMenu = document.getElementById('html-menu');
+      if (htmlMenu) htmlMenu.classList.remove('hidden');
+    }, 600);
+  }
+
+  // 14. Custom Start Button logic
+  const customStartBtn = document.getElementById('custom-start-btn');
+  if (customStartBtn) {
+    customStartBtn.addEventListener('click', () => {
+      // Sembunyikan menu HTML
+      document.getElementById('html-menu').classList.add('hidden');
+      // Trigger WebXR Button yang asli secara otomatis
+      const vrBtn = document.getElementById('VRButton');
+      if (vrBtn) vrBtn.click();
+    });
   }
 
   // 13. Start render loop
